@@ -2447,6 +2447,7 @@
     </string-array>
     <string-array name="quickstart">
         <item>0 Kg</item>
+        <item>4 Kg</item>
         <item>5 Kg</item>
         <item>1 Stone</item>
         <item>10 Kg</item>

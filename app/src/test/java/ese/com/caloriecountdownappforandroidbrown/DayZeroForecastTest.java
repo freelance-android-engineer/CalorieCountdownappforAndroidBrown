@@ -17,28 +17,38 @@ public class DayZeroForecastTest {
     private static final LocalDateTime START = LocalDateTime.of(2026, 10, 12, 9, 30);
 
     @Test
-    public void clientExample_10000OpeningBalance_is2000ObjectsCountingDown5() {
-        List<DayCiF1005> days = DayZeroForecast.build(10_000, START);
+    public void clientTable_oneObjectPerThreeCredits() {
+        int[][] table = {{3, 1}, {6, 2}, {9, 3}, {12, 4}, {15, 5}};
+        for (int[] row : table) {
+            assertEquals("credits " + row[0], row[1], DayZeroForecast.build(row[0], START).size());
+            assertEquals(row[1], DayZeroForecast.numberOfDays(row[0]));
+        }
+    }
 
-        assertEquals(2000, days.size());
-        assertEquals("9995", days.get(0).getBudget());
-        assertEquals("9990", days.get(1).getBudget());
-        assertEquals("9985", days.get(2).getBudget());
-        assertEquals("0", days.get(1999).getBudget());
-        assertEquals(0, days.get(1999).getBudgetedDayEndBalanceForThisDay());
+    @Test
+    public void clientExample_15Credits_countsDown3PerObject() {
+        List<DayCiF1005> days = DayZeroForecast.build(15, START);
+
+        assertEquals("12", days.get(0).getBudget());
+        assertEquals("9", days.get(1).getBudget());
+        assertEquals("6", days.get(2).getBudget());
+        assertEquals("3", days.get(3).getBudget());
+        assertEquals("0", days.get(4).getBudget());
+        assertEquals(0, days.get(4).getBudgetedDayEndBalanceForThisDay());
         for (int i = 1; i < days.size(); i++) {
-            assertEquals(5, days.get(i - 1).getEndBalanceCFWD() - days.get(i).getEndBalanceCFWD());
+            assertEquals(3, days.get(i - 1).getEndBalanceCFWD() - days.get(i).getEndBalanceCFWD());
         }
     }
 
     @Test
     public void dates_startOnStartWeightLossDateAndAdvanceOneDayPerObject() {
-        List<DayCiF1005> days = DayZeroForecast.build(10_000, START);
+        List<DayCiF1005> days = DayZeroForecast.build(9_999, START);
 
+        assertEquals(3333, days.size());
         assertEquals(START, days.get(0).getDay());
         assertEquals(START.plusDays(1), days.get(1).getDay());
-        assertEquals(START.plusDays(1999), days.get(1999).getDay());
-        assertEquals("2032-04-02", DayZeroForecast.dateKey(days.get(1999))); // goal date, across leap years
+        assertEquals(START.plusDays(3332), days.get(3332).getDay());
+        assertEquals("2035-11-26", DayZeroForecast.dateKey(days.get(3332))); // goal date, across leap years
     }
 
     @Test
@@ -46,9 +56,9 @@ public class DayZeroForecastTest {
         DayCiF1005 day2 = DayZeroForecast.build(77_000, START).get(1);
 
         assertEquals(77_000, day2.getStartBalanceBFWD());
-        assertEquals(76_995, day2.getCurrentBalance());
-        assertEquals(76_990, day2.getEndBalanceCFWD());
-        assertEquals(76_990, day2.getBudgetedDayEndBalanceForThisDay());
+        assertEquals(76_997, day2.getCurrentBalance());
+        assertEquals(76_994, day2.getEndBalanceCFWD());
+        assertEquals(76_994, day2.getBudgetedDayEndBalanceForThisDay());
     }
 
     @Test
@@ -62,11 +72,11 @@ public class DayZeroForecastTest {
 
     @Test
     public void nonDivisibleOpeningBalance_addsFinalDayClampedToZero() {
-        List<DayCiF1005> days = DayZeroForecast.build(10_003, START);
+        List<DayCiF1005> days = DayZeroForecast.build(10_001, START);
 
-        assertEquals(2001, days.size());
-        assertEquals("3", days.get(1999).getBudget());
-        assertEquals("0", days.get(2000).getBudget());
+        assertEquals(3334, days.size());
+        assertEquals("2", days.get(3332).getBudget());
+        assertEquals("0", days.get(3333).getBudget());
     }
 
     @Test
@@ -116,10 +126,10 @@ public class DayZeroForecastTest {
 
     @Test
     public void indexOfFindsForecastDayByDate() {
-        List<DayCiF1005> days = DayZeroForecast.build(10_000, START);
+        List<DayCiF1005> days = DayZeroForecast.build(9_999, START);
         assertEquals(0, DayZeroForecast.indexOf(days, LocalDate.of(2026, 10, 12)));
-        assertEquals(1999, DayZeroForecast.indexOf(days, LocalDate.of(2032, 4, 2)));
+        assertEquals(3332, DayZeroForecast.indexOf(days, LocalDate.of(2035, 11, 26)));
         assertEquals(-1, DayZeroForecast.indexOf(days, LocalDate.of(2026, 10, 11)));
-        assertEquals(-1, DayZeroForecast.indexOf(days, LocalDate.of(2032, 4, 3)));
+        assertEquals(-1, DayZeroForecast.indexOf(days, LocalDate.of(2035, 11, 27)));
     }
 }

@@ -34,6 +34,8 @@ public class Start_Weight_Loss_ActivityCIF14Fragment extends Fragment {
     private Display_Dialog_CIF11 display_dialog_cif11;
 
     private String mTargetWeight = "-1";
+    /** Option code for the "4 Kg" quick-start choice. */
+    private static final String OPTION_4_KG = "5";
 
 
     public Start_Weight_Loss_ActivityCIF14Fragment() {
@@ -192,15 +194,21 @@ public class Start_Weight_Loss_ActivityCIF14Fragment extends Fragment {
         if(FixedSumisChecked(spinner3) && TargetWeightnotChecked(IN, editText71) == "")
         {
             IN.setTargetWeightImperial("0");
+            // Spinner: 0 Kg, 4 Kg, 5 Kg, 1 Stone, 10 Kg ("4 Kg" was inserted at position 1, so the
+            // existing options keep their previous option codes)
             if(spinner3.getSelectedItemPosition() == 0)
             {
                 IN.setOptionSelected("0");
             }
             if(spinner3.getSelectedItemPosition() == 1)
             {
-                IN.setOptionSelected("1");
+                IN.setOptionSelected(OPTION_4_KG);
             }
             if(spinner3.getSelectedItemPosition() == 2)
+            {
+                IN.setOptionSelected("1");
+            }
+            if(spinner3.getSelectedItemPosition() == 3)
             {
                 IN.setOptionSelected("2");
             }
@@ -640,6 +648,11 @@ public class Start_Weight_Loss_ActivityCIF14Fragment extends Fragment {
             {
                 float3 = float3 - 22.0;
             }
+
+            if(IN.getOptionSelected() == OPTION_4_KG)
+            {
+                float3 = float3 - 8.8; // 4 kg in pounds (same 2.2 lb/kg as 5 Kg = 11 lb)
+            }
         }
         else
         {
@@ -660,6 +673,10 @@ public class Start_Weight_Loss_ActivityCIF14Fragment extends Fragment {
 
                     if (IN.getOptionSelected() == "2") {
                         float3 = float3 - 10;
+                    }
+
+                    if (IN.getOptionSelected() == OPTION_4_KG) {
+                        float3 = float3 - 4;
                     }
                 }
             }

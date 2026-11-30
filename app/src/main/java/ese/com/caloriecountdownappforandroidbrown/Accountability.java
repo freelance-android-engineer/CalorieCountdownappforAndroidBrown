@@ -29,6 +29,15 @@ public final class Accountability {
     private Accountability() {}
 
     /**
+     * Food Notes "Accountability" button: Result = Credit Accountability Budget - BMR - Summed Calories.
+     * A positive result opens Accountability, a negative one de-Accountability (with the absolute
+     * value), and 0 opens neither.
+     */
+    public static long budgetResult(int budget, int bmr, int summedCalories) {
+        return (long) budget - bmr - summedCalories;
+    }
+
+    /**
      * Parses the missed-steps input.
      *
      * @return the step count if it is a whole number greater than 0 (up to 9 digits),

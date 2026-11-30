@@ -174,4 +174,29 @@ public class AccountabilityTest {
         assertTrue(report.contains("New Balance:       69,555 Cr"));
         assertTrue(report.contains("Net Countdown:     -445 pts"));
     }
+
+    // ── Food Notes Sum Calories "Accountability": Budget - BMR - Summed Calories ──
+
+    @Test
+    public void budgetResult_negativeExample_opensDeAccountabilityWith400() {
+        long result = Accountability.budgetResult(300, 500, 200);
+        assertEquals(-400, result);
+        assertEquals(400, Math.abs(result));
+    }
+
+    @Test
+    public void budgetResult_positiveExample_opensAccountabilityWith100() {
+        assertEquals(100, Accountability.budgetResult(800, 500, 200));
+    }
+
+    @Test
+    public void budgetResult_zeroOpensNeither() {
+        assertEquals(0, Accountability.budgetResult(700, 500, 200));
+    }
+
+    @Test
+    public void budgetResult_doesNotOverflow() {
+        assertEquals(-(long) Integer.MAX_VALUE - 2500 + 1,
+                Accountability.budgetResult(1, 2500, Integer.MAX_VALUE));
+    }
 }

@@ -1542,6 +1542,70 @@ public class FoodNoteTableActivity extends AppCompatActivity {
                 }
             });
         }
+
+        // Accountability button - Result = Credit Accountability Budget - BMR - Summed Calories
+        Button btnSumAccountability = dialog.findViewById(R.id.btnSumAccountability);
+        if (btnSumAccountability != null) {
+            btnSumAccountability.setOnClickListener(v1 -> showSumAccountabilityDialog(dialog, totalCalories));
+        }
+    }
+
+    /**
+     * Asks for the Credit Accountability Budget, then opens the existing Credit screen
+     * Accountability (positive result) or de-Accountability (negative result) entry with the
+     * amount filled in. The subscriber reviews and submits it there.
+     */
+    private void showSumAccountabilityDialog(AlertDialog sumDialog, int summedCalories) {
+        // Same BMR as "Apply BMR": from the gender chosen in Start Weight-Loss
+        String gender = getSharedPreferences("Calorie_Countdown", 0).getString("Gender_Type", null);
+        if (gender == null || gender.trim().isEmpty()) {
+            Toast.makeText(this,
+                    "No BMR selected. Please complete Start Weight-Loss to select your gender first.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        int bmr = FourPMDebitStepsProcessor.resolveDailyBudget(gender);
+
+        final EditText input = new EditText(this);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        input.setHint("Credit Accountability Budget");
+
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Accountability")
+                .setMessage("Enter your Credit Accountability Budget.\n\nResult = Budget - BMR (" + bmr
+                        + ") - Summed Calories (" + summedCalories + ")")
+                .setView(input)
+                .setPositiveButton("Calculate", null) // set below so invalid input keeps the dialog open
+                .setNegativeButton("Cancel", null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            Integer budget = Accountability.parseCalories(input.getText().toString());
+            if (budget == null) {
+                Toast.makeText(this, "Please enter a whole number greater than 0.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            long result = Accountability.budgetResult(budget, bmr, summedCalories);
+            android.util.Log.d("FoodNoteCredit", "[Accountability] " + budget + " - " + bmr + " - "
+                    + summedCalories + " = " + result);
+            if (result == 0) {
+                Toast.makeText(this, budget + " - " + bmr + " - " + summedCalories
+                        + " = 0. Nothing to apply.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            long amount = Math.abs(result);
+            if (amount > 999_999_999L) { // larger than the existing Accountability entry accepts
+                Toast.makeText(this, "Result " + result + " is too large.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            dialog.dismiss();
+            sumDialog.dismiss();
+            Intent intent = new Intent(this, Food_Diary_Sheet_CIF3.class);
+            intent.putExtra(Food_Diary_Sheet_CIF3.EXTRA_ACCOUNTABILITY_CREDIT, result > 0);
+            intent.putExtra(Food_Diary_Sheet_CIF3.EXTRA_ACCOUNTABILITY_AMOUNT, (int) amount);
+            startActivity(intent);
+        }));
+        dialog.show();
     }
 
     /** Date key used by Debit_Activity_CiF003_fragment_box.KEY_BMR_APPLIED_DATE. */

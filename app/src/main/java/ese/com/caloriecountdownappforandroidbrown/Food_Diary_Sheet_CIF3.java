@@ -243,6 +243,12 @@ public class Food_Diary_Sheet_CIF3 extends FragmentActivity implements SpellChec
             }
         });
 
+        // Food Notes "Accountability": open the matching existing dialog with its amount filled in
+        if (savedInstanceState == null && getIntent().hasExtra(EXTRA_ACCOUNTABILITY_AMOUNT)) {
+            showCaloriesEntryDialog(getIntent().getBooleanExtra(EXTRA_ACCOUNTABILITY_CREDIT, true),
+                    getIntent().getIntExtra(EXTRA_ACCOUNTABILITY_AMOUNT, 0));
+        }
+
     }
 
     /**
@@ -251,10 +257,19 @@ public class Food_Diary_Sheet_CIF3 extends FragmentActivity implements SpellChec
      * can never apply it twice.
      */
     private void showCaloriesEntryDialog(final boolean accountability) {
+        showCaloriesEntryDialog(accountability, null);
+    }
+
+    /** Extras used by Food Notes "Accountability" to open the dialog above with its amount pre-filled. */
+    static final String EXTRA_ACCOUNTABILITY_CREDIT = "accountability_credit";
+    static final String EXTRA_ACCOUNTABILITY_AMOUNT = "accountability_amount";
+
+    private void showCaloriesEntryDialog(final boolean accountability, Integer prefilledCalories) {
         final String eventId = java.util.UUID.randomUUID().toString();
         final EditText input = new EditText(this);
         input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         input.setHint(accountability ? "Calories above budget" : "Calories below budget");
+        if (prefilledCalories != null) input.setText(String.valueOf(prefilledCalories));
 
         final androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle(accountability ? "Accountability" : "de-Accountability")
