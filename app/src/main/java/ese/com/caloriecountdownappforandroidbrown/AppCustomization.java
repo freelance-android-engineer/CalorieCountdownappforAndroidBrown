@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -141,37 +142,64 @@ public class AppCustomization {
     }
 
     private static void applyCircleStyle(Context ctx, TextView tv, String style, int textColor) {
-        if (style == null || CIRCLE_NONE.equals(style)) {
-            tv.setBackground(null);
-            tv.setPadding(0, 0, 0, 0);
-            return;
-        }
-
         float density = ctx.getResources().getDisplayMetrics().density;
-        GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
+        boolean none = (style == null || CIRCLE_NONE.equals(style));
 
-        if (CIRCLE_OVERLAY.equals(style)) {
-            // Semi-transparent glass effect
-            circle.setColor(Color.argb(80, 255, 255, 255));
-            circle.setStroke((int)(3 * density), Color.argb(140, 255, 255, 255));
+        GradientDrawable normal = new GradientDrawable();
+        GradientDrawable selected = new GradientDrawable();
+        int padH, padV;
+
+        if (none) {
+            // Default: visible rounded border; brighter/whiter when selected
+            normal.setShape(GradientDrawable.RECTANGLE);
+            selected.setShape(GradientDrawable.RECTANGLE);
+            normal.setCornerRadius(12 * density);
+            selected.setCornerRadius(12 * density);
+            normal.setColor(Color.TRANSPARENT);
+            normal.setStroke((int)(2 * density), Color.argb(150, 255, 255, 255));
+            selected.setColor(Color.argb(35, 255, 255, 255));
+            selected.setStroke((int)(3 * density), Color.WHITE);
+            padH = (int)(16 * density);
+            padV = (int)(4 * density);
         } else {
-            circle.setColor(Color.TRANSPARENT);
-            int strokeDp;
-            switch (style) {
-                case CIRCLE_THIN:   strokeDp = 3;  break;
-                case CIRCLE_MEDIUM: strokeDp = 7;  break;
-                case CIRCLE_THICK:  strokeDp = 14; break;
-                default:            strokeDp = 0;  break;
+            normal.setShape(GradientDrawable.OVAL);
+            selected.setShape(GradientDrawable.OVAL);
+            if (CIRCLE_OVERLAY.equals(style)) {
+                // Semi-transparent glass effect
+                normal.setColor(Color.argb(80, 255, 255, 255));
+                normal.setStroke((int)(3 * density), Color.argb(140, 255, 255, 255));
+                selected.setColor(Color.argb(120, 255, 255, 255));
+                selected.setStroke((int)(3 * density), Color.WHITE);
+            } else {
+                normal.setColor(Color.TRANSPARENT);
+                selected.setColor(Color.argb(35, 255, 255, 255));
+                int strokeDp;
+                switch (style) {
+                    case CIRCLE_THIN:   strokeDp = 3;  break;
+                    case CIRCLE_MEDIUM: strokeDp = 7;  break;
+                    case CIRCLE_THICK:  strokeDp = 14; break;
+                    default:            strokeDp = 0;  break;
+                }
+                if (strokeDp > 0) {
+                    normal.setStroke((int)(strokeDp * density), textColor);
+                    // Same width, blended toward white for the selected look
+                    selected.setStroke((int)(strokeDp * density),
+                            androidx.core.graphics.ColorUtils.blendARGB(textColor, Color.WHITE, 0.6f));
+                }
             }
-            if (strokeDp > 0) {
-                circle.setStroke((int)(strokeDp * density), textColor);
-            }
+            padH = padV = (int)(32 * density);
         }
 
-        tv.setBackground(circle);
-        int padPx = (int)(32 * density);
-        tv.setPadding(padPx, padPx, padPx, padPx);
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_selected}, selected);
+        states.addState(new int[]{android.R.attr.state_pressed}, selected);
+        states.addState(new int[]{}, normal);
+
+        tv.setBackground(states);
+        tv.setPadding(padH, padV, padH, padV);
+        // Tap toggles the selected look (no other behaviour is attached to this view)
+        tv.setClickable(true);
+        tv.setOnClickListener(v -> v.setSelected(!v.isSelected()));
     }
 
     /**

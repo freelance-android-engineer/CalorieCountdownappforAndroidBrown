@@ -163,6 +163,9 @@ public class CCD_GUI_CD_CIF1 extends AppCompatActivity {
             }
         }
 
+        // Health Connect: ask once for READ_STEPS permission (never assumed granted)
+        new HealthConnectHelper(this).promptIfNeeded();
+
         // Schedule the two daily alarms: 4:00 PM (Credit Day End) and 9:00 PM (Debit Day End)
         DailyAlarmScheduler.scheduleBothAlarms(this);
 
